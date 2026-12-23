@@ -3,9 +3,6 @@ name: Reassemble and build Here Voice Studio APK
 on:
   push:
     branches: [main]
-    paths:
-      - "HereVoiceStudio-updated.zip.part*"
-      - ".github/workflows/reassemble-build.yml"
   workflow_dispatch:
 
 permissions:
