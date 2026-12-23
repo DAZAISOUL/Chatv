@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -51,6 +51,17 @@ jobs:
           name: HereVoiceStudio-debug
           path: HereVoiceStudio/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish APK update release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest HereVoiceStudio/app/build/outputs/apk/debug/app-debug.apk \\
+            --repo "${{ github.repository }}" \\
+            --title "Here Voice Studio - build ${{ github.run_number }}" \\
+            --notes "build: ${{ github.run_number }}\\ncommit: ${{ github.sha }}" \\
+            --target "${{ github.sha }}"
 
       - name: Upload unit-test report
         if: always()
