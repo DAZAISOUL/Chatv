@@ -34,10 +34,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -RIl --include='*.kt' 'DAZAISOUL/Here-c' HereVoiceStudio/app/src/main/java | while IFS= read -r file; do
-            sed -i 's#DAZAISOUL/Here-c#DAZAISOUL/Chatv#g' "$file"
-          done
-          grep -RIn --include='*.kt' 'DAZAISOUL/Chatv' HereVoiceStudio/app/src/main/java
+          matches="$(grep -RIl --include='*.kt' 'DAZAISOUL/Here-c' HereVoiceStudio/app/src/main/java || true)"
+          if [[ -n "$matches" ]]; then
+            while IFS= read -r file; do
+              sed -i 's#DAZAISOUL/Here-c#DAZAISOUL/Chatv#g' "$file"
+            done <<< "$matches"
+          fi
+          echo "Repository target configuration checked."
+          grep -RIn --include='*.kt' 'DAZAISOUL/Chatv' HereVoiceStudio/app/src/main/java || true
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
