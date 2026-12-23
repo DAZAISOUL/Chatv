@@ -30,6 +30,16 @@ jobs:
           test -f HereVoiceStudio/settings.gradle.kts
           test -f HereVoiceStudio/app/build.gradle.kts
 
+      - name: Point app updater and model downloader to Chatv
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -RIl 'DAZAISOUL/Here-c\|Here-c' HereVoiceStudio/app/src/main/java | while read -r file; do
+            sed -i 's/DAZAISOUL\/Here-c/DAZAISOUL\/Chatv/g; s/Here-c/Chatv/g' "$file"
+          done
+          grep -n 'const val REPO' HereVoiceStudio/app/src/main/java/com/here/audiobridge/Updater.kt
+          grep -n 'voice-models' HereVoiceStudio/app/src/main/java/com/here/audiobridge/VoiceModels.kt
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
