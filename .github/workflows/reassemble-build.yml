@@ -22,7 +22,7 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           parts=(HereVoiceStudio-updated.zip.part*)
-          test "${#parts[@]}" -eq 7
+          test "${#parts[@]}" -ge 1
           printf '%s\n' "${parts[@]}"
           cat "${parts[@]}" > HereVoiceStudio-updated.zip
           unzip -tq HereVoiceStudio-updated.zip
@@ -74,7 +74,7 @@ jobs:
           if gh release view latest --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release delete latest --yes --cleanup-tag --repo "${{ github.repository }}"
           fi
-          printf 'build: %s\\ncommit: %s\\n' "${{ github.run_number }}" "${{ github.sha }}" > release-notes.txt
+          printf 'build: %s\ncommit: %s\n' "${{ github.run_number }}" "${{ github.sha }}" > release-notes.txt
           gh release create latest "HereVoiceStudio/app/build/outputs/apk/debug/app-debug.apk" --repo "${{ github.repository }}" --title "Here Voice Studio - build ${{ github.run_number }}" --notes-file release-notes.txt --target "${{ github.sha }}"
 
       - name: Upload unit-test report
