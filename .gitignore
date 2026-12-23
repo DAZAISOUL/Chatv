@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+.DS_Store
+__pycache__/
+*.pyc
+voice/rvc/
+voice/*.onnx
+voice/contentvec_fp32.onnx
+voice/contentvec_q.onnx
