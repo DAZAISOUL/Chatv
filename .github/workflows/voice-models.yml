@@ -84,10 +84,10 @@ jobs:
               files[name] = {"size": os.path.getsize(name), "sha256": h.hexdigest()}
           with open("manifest.json", "w") as f:
               json.dump({
-                  "format": "herevoice-rvc-onnx",
+                  "format": "here-rvc-v2-split-1",
                   "version": "rvc-v2",
                   "sample_rate": 32000,
-                  "feature_dim": 768,
+                  "feature_dimension": 768,
                   "f0": True,
                   "files": files
               }, f, indent=2)
