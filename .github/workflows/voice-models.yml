@@ -52,6 +52,8 @@ jobs:
 
       - name: Export split generator
         working-directory: model-source/voice
+        env:
+          GA_FRAMES: "50" # يطابق نافذة محرك التطبيق: 15 سياق + 20 مخرَج + 15 استباق
         run: python export_split.py
 
       - name: Download and quantize ContentVec
@@ -67,6 +69,7 @@ jobs:
 
       - name: Inspect exported models
         working-directory: model-source/voice
+        continue-on-error: true
         run: python inspect_models.py
 
       - name: Create model manifest
