@@ -30,15 +30,27 @@ jobs:
           test -f HereVoiceStudio/settings.gradle.kts
           test -f HereVoiceStudio/app/build.gradle.kts
 
-      - name: Point app updater and model downloader to Chatv
+      - name: Configure public GitHub downloads
         shell: bash
         run: |
           set -euo pipefail
-          grep -RIl 'DAZAISOUL/Here-c\|Here-c' HereVoiceStudio/app/src/main/java | while read -r file; do
-            sed -i 's/DAZAISOUL\/Here-c/DAZAISOUL\/Chatv/g; s/Here-c/Chatv/g' "$file"
-          done
-          grep -n 'const val REPO' HereVoiceStudio/app/src/main/java/com/here/audiobridge/Updater.kt
-          grep -n 'voice-models' HereVoiceStudio/app/src/main/java/com/here/audiobridge/VoiceModels.kt
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("HereVoiceStudio/app/src/main/java/com/here/audiobridge")
+          for name in ("Updater.kt", "VoiceModels.kt"):
+              p = root / name
+              s = p.read_text()
+              s = s.replace('const val REPO = "DAZAISOUL/Here-c"', 'const val REPO = "DAZAISOUL/Chatv"')
+              s = s.replace('if (token.isNotEmpty() && u.host == "api.github.com") c.setRequestProperty("Authorization", "Bearer $token")', '// Public Chatv releases: do not send personal tokens.')
+              s = s.replace('if (token.isNotEmpty() && u.host == "api.github.com") setRequestProperty("Authorization", "Bearer $token")', '// Public Chatv releases: do not send personal tokens.')
+              p.write_text(s)
+          u = (root / "Updater.kt").read_text()
+          v = (root / "VoiceModels.kt").read_text()
+          assert 'const val REPO = "DAZAISOUL/Chatv"' in u
+          assert 'Authorization", "Bearer $token"' not in u
+          assert 'Authorization", "Bearer $token"' not in v
+          print("Public repository configured; Authorization headers removed.")
+          PY
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
