@@ -46,7 +46,7 @@ def compare(a, b, shapes_hint=""):
         print(f"{b}: compare skipped: {e}")
 
 jobs = [
-    ("contentvec_fp32.onnx", "cv_npu.onnx", {"input_values": [1, WIN_SAMPLES_16K], "attention_mask": [1, WIN_SAMPLES_16K]}),
+    ("contentvec_fp32.onnx" if __import__("os").path.exists("contentvec_fp32.onnx") else "contentvec.onnx", "cv_npu.onnx", {"input_values": [1, WIN_SAMPLES_16K], "attention_mask": [1, WIN_SAMPLES_16K]}),
     ("ga.onnx", "ga_npu.onnx", {"phone": [1, GA_T, 768], "phone_lengths": [1], "pitch": [1, GA_T], "ds": [1]}),
     ("gb.onnx", "gb_npu.onnx", {"z": [1, 192, GB_N], "pitchf": [1, GB_N], "ds": [1]}),
 ]
