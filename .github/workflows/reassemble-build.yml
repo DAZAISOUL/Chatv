@@ -54,9 +54,32 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Restore persistent signing key (kept in the repo cache, never committed)
+        uses: actions/cache@v4
+        with:
+          path: signing
+          key: voice-signing-key-v1
+
+      - name: Create signing key if missing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p signing
+          if [[ ! -f signing/voice.jks ]]; then
+            openssl rand -hex 16 > signing/pass.txt
+            keytool -genkeypair -keystore signing/voice.jks -storepass "$(cat signing/pass.txt)" -keypass "$(cat signing/pass.txt)" \
+              -alias voice -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Here Voice Studio"
+            echo "NEW signing key created: the next install needs one uninstall, later updates install in place."
+          else
+            echo "Reusing the persistent signing key."
+          fi
+
       - name: Run tests and build debug APK
         working-directory: HereVoiceStudio
-        run: gradle testDebugUnitTest assembleDebug --no-daemon -PbuildNumber=${{ github.run_number }}
+        run: |
+          export VOICE_KS_PATH="$GITHUB_WORKSPACE/signing/voice.jks"
+          export VOICE_KS_PASS="$(cat "$GITHUB_WORKSPACE/signing/pass.txt")"
+          gradle testDebugUnitTest assembleDebug --no-daemon -PbuildNumber=${{ github.run_number }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
