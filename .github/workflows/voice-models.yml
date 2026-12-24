@@ -33,7 +33,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install torch==2.3.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install "numpy<2" onnx onnxruntime scipy
+          pip install "numpy<2" onnx onnxruntime scipy onnxconverter-common
 
       - name: Assemble RVC checkpoint
         working-directory: model-source/voice
@@ -67,6 +67,11 @@ jobs:
           test -s gb40.onnx
           test -s contentvec.onnx
 
+      - name: Build NPU (static fp16) variants
+        working-directory: model-source/voice
+        continue-on-error: true
+        run: python "$GITHUB_WORKSPACE/npu/make_npu.py"
+
       - name: Inspect exported models
         working-directory: model-source/voice
         continue-on-error: true
@@ -77,7 +82,7 @@ jobs:
         run: |
           python - <<'PY'
           import hashlib, json, os
-          names = ["ga.onnx", "gb.onnx", "gb40.onnx", "contentvec.onnx"]
+          names = [n for n in ["ga.onnx", "gb.onnx", "gb40.onnx", "contentvec.onnx", "cv_npu.onnx", "ga_npu.onnx", "gb_npu.onnx"] if os.path.exists(n)]
           files = {}
           for name in names:
               h = hashlib.sha256()
@@ -107,6 +112,7 @@ jobs:
             model-source/voice/gb.onnx \
             model-source/voice/gb40.onnx \
             model-source/voice/contentvec.onnx \
+            $(ls model-source/voice/cv_npu.onnx model-source/voice/ga_npu.onnx model-source/voice/gb_npu.onnx 2>/dev/null) \
             --repo "${{ github.repository }}" \
             --title "Here Voice Studio models" \
             --notes "RVC v2 model bundle exported from DAZAISOUL/Here-c. Workflow run ${{ github.run_number }}." \
